@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <h1 class="h3 mb-1">Generated Timetable Dashboard</h1>
+      <p class="text-muted">View conflict-free timetables for all classes in one place.</p>
+    </div>
+    <div class="col-md-4 text-md-end align-self-center">
+      <button class="btn btn-outline-secondary me-2" onclick="window.location='{{ url_for('dashboard') }}'">Back to Dashboard</button>
+      <button class="btn btn-primary" id="downloadPdfBtn">Download PDF</button>
+    </div>
+  </div>
+
+  <ul class="nav nav-pills mb-4" id="classTabs" role="tablist">
+    {% for class_name in class_grids.keys() %}
+    <li class="nav-item" role="presentation">
+      <button class="nav-link {% if loop.first %}active{% endif %}" id="tab-{{ loop.index0 }}" data-bs-toggle="pill" data-bs-target="#pane-{{ loop.index0 }}" type="button" role="tab">{{ class_name }}</button>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <div class="tab-content" id="classContent">
+    {% for class_name, grid in class_grids.items() %}
+    <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="pane-{{ loop.index0 }}" role="tabpanel">
+      <div class="table-responsive timetable-card p-3 mb-4 shadow-sm rounded bg-white" id="printable-{{ loop.index0 }}">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="mb-0">{{ class_name }}</h5>
+            <small class="text-muted">{{ config.department.name }} — {{ config.department.semester }}</small>
+          </div>
+          <span class="badge bg-primary">{{ config.working_days | length }} Days</span>
+        </div>
+        <table class="table table-bordered timetable-table align-middle text-center mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Day</th>
+              {% for column in display_columns %}
+              <th>{{ column.name }}<br><small>{{ column.start.strftime('%I:%M %p') }} - {{ column.end.strftime('%I:%M %p') }}</small></th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for day, row in grid.items() %}
+            <tr>
+              <th class="text-start">{{ day }}</th>
+              {% for cell in row %}
+              <td class="{{ cell.class }}">{{ cell.label | safe }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/timetable.js') }}"></script>
+{% endblock %}

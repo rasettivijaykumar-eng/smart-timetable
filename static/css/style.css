@@ -1,0 +1,105 @@
+:root {
+  --primary: #0f4c81;
+  --secondary: #6cb4ee;
+  --surface: #ffffff;
+  --surface-strong: #f8f9ff;
+}
+
+body.bg-gradient {
+  background: radial-gradient(circle at top left, rgba(95, 123, 255, 0.16), transparent 32%),
+              radial-gradient(circle at bottom right, rgba(14, 102, 195, 0.16), transparent 30%),
+              linear-gradient(135deg, #f5f8ff 0%, #e8f0ff 100%);
+  min-height: 100vh;
+}
+
+.login-card, .card {
+  border-radius: 24px;
+}
+
+.login-side-image {
+  background: linear-gradient(180deg, rgba(15, 76, 129, 0.95), rgba(47, 128, 237, 0.95));
+}
+
+.login-side-image h2, .register-side-image h2 {
+  font-weight: 700;
+}
+
+.btn-gradient-primary {
+  background: linear-gradient(135deg, #0f4c81, #4d7cff);
+  border: none;
+  color: white;
+}
+
+.step-dot {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  background: #e7efff;
+  color: #0f4c81;
+}
+
+.step-dot.active {
+  background: linear-gradient(135deg, #0f4c81, #4d7cff);
+  color: white;
+}
+
+.timetable-card {
+  border: 1px solid rgba(15, 76, 129, 0.08);
+}
+
+.timetable-table th, .timetable-table td {
+  vertical-align: middle;
+  min-width: 130px;
+}
+
+.table-warning {
+  background-color: #fff4cf !important;
+}
+
+.table-info {
+  background-color: #d9efff !important;
+}
+
+.table-secondary {
+  background-color: #f3f5f9 !important;
+}
+
+.btn-outline-primary, .btn-primary {
+  border-radius: 12px;
+}
+
+.card .form-label {
+  font-weight: 600;
+}
+
+.subject-card, .class-card, .break-card, .period-row {
+  border-radius: 18px;
+  border: 1px solid rgba(15, 76, 129, 0.12);
+}
+
+.subject-card {
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.subject-card .badge {
+  font-size: 0.8rem;
+}
+
+.card .btn-close {
+  opacity: 0.7;
+}
+
+.small-note {
+  font-size: 0.92rem;
+}
+
+@media (max-width: 768px) {
+  .timetable-table th, .timetable-table td {
+    min-width: 100px;
+  }
+}

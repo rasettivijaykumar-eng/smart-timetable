@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="step-dot active">1</div>
+        <div>
+          <h1 class="h3 mb-0">Department Timetable Builder</h1>
+          <p class="text-muted mb-0">Configure your timetable structure, department, classes and subjects inside one workflow.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 text-md-end align-self-center">
+      <a href="{{ url_for('timetable') }}" class="btn btn-outline-primary">View Latest Timetable</a>
+    </div>
+  </div>
+
+  <form id="dashboardForm" method="post" action="{{ url_for('generate') }}">
+    <input type="hidden" name="payload" id="payload">
+
+    <div class="accordion" id="workflowAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingOne">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#stepOne">Step 1: Timetable Configuration</button>
+        </h2>
+        <div id="stepOne" class="accordion-collapse collapse show" data-bs-parent="#workflowAccordion">
+          <div class="accordion-body">
+            <div class="row gy-3">
+              <div class="col-md-4">
+                <div class="card p-3 shadow-sm border-0">
+                  <h5>Working Days</h5>
+                  <div id="workingDaysGroup" class="btn-group d-flex" role="group" aria-label="Working day count">
+                    {% for value, labels in [('6', '6 Days'), ('5', '5 Days'), ('4', '4 Days'), ('3', '3 Days'), ('2', '2 Days'), ('1', '1 Day')] %}
+                    <input type="radio" class="btn-check" name="workingDayCount" id="days{{ value }}" value="{{ value }}" autocomplete="off" {% if config.config and config.config.working_days | length == value|int %}checked{% endif %} {% if not config.config and value == '5' %}checked{% endif %}>
+                    <label class="btn btn-outline-primary" for="days{{ value }}">{{ labels }}</label>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card p-3 shadow-sm border-0">
+                  <h5>Periods per Day</h5>
+                  <input type="number" id="periodCount" class="form-control" min="1" value="{{ config.config.periods | length if config.config and config.config.periods else 6 }}">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card p-3 shadow-sm border-0">
+                  <h5>Lunch Break</h5>
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="enableLunch" {% if config.config and config.config.lunch.enabled %}checked{% endif %}>
+                    <label class="form-check-label" for="enableLunch">Enable Lunch Time</label>
+                  </div>
+                  <div class="mt-2" id="lunchFields">
+                    <input type="time" id="lunchStart" class="form-control mb-2" placeholder="Lunch start" value="{{ config.config.lunch.start if config.config and config.config.lunch.start else '' }}">
+                    <input type="time" id="lunchEnd" class="form-control" placeholder="Lunch end" value="{{ config.config.lunch.end if config.config and config.config.lunch.end else '' }}">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 card p-4 shadow-sm border-0">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Period Timing Configuration</h5>
+                <small class="text-muted">Manual timing is required for every period.</small>
+              </div>
+              <div id="periodTimingContainer"></div>
+            </div>
+
+            <div class="mt-4 card p-4 shadow-sm border-0">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Breaks</h5>
+                <button type="button" id="addBreakBtn" class="btn btn-sm btn-outline-primary">Add Break</button>
+              </div>
+              <div id="breakContainer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingTwo">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stepTwo">Step 2: Department Setup</button>
+        </h2>
+        <div id="stepTwo" class="accordion-collapse collapse" data-bs-parent="#workflowAccordion">
+          <div class="accordion-body row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Department Name</label>
+              <input id="departmentName" type="text" class="form-control" placeholder="CSE" value="{{ config.config.department.name if config.config and config.config.department.name else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Semester / Academic Year</label>
+              <input id="departmentSemester" type="text" class="form-control" placeholder="3rd Year" value="{{ config.config.department.semester if config.config and config.config.department.semester else '' }}">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingThree">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stepThree">Step 3: Class Setup</button>
+        </h2>
+        <div id="stepThree" class="accordion-collapse collapse" data-bs-parent="#workflowAccordion">
+          <div class="accordion-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="mb-0">Classes and Sections</h5>
+              <button type="button" class="btn btn-sm btn-primary" id="addClassBtn">Add Class</button>
+            </div>
+            <div id="classContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingFour">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stepFour">Step 4: Subject + Faculty Assignment</button>
+        </h2>
+        <div id="stepFour" class="accordion-collapse collapse" data-bs-parent="#workflowAccordion">
+          <div class="accordion-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="mb-0">Subjects and Teachers</h5>
+              <button type="button" class="btn btn-sm btn-primary" id="addSubjectBtn">Add Subject</button>
+            </div>
+            <div id="subjectArea"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingFive">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stepFive">Step 5: Generate Timetable</button>
+        </h2>
+        <div id="stepFive" class="accordion-collapse collapse" data-bs-parent="#workflowAccordion">
+          <div class="accordion-body">
+            <div class="card p-4 shadow-sm border-0">
+              <h5 class="mb-3">Generate a Complete Department Timetable</h5>
+              <p class="text-muted">Once your periods, classes, subjects and faculty are configured, create a full timetable for every section at once.</p>
+              <button type="submit" class="btn btn-lg btn-gradient-primary">Generate Timetable</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+  const existingConfig = {{ config.config | tojson | safe if config.config else 'null' }};
+</script>
+{% endblock %}
